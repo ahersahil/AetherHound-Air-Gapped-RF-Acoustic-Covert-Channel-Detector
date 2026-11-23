@@ -1,64 +1,40 @@
-# AetherHound Advanced v3.0: Air-Gapped SIGINT Defense Suite
+. The Single Most Critical Fix (Change 14 to 18 tests)
 
-AetherHound Advanced is an enterprise-grade hardware-software Signals Intelligence (SIGINT) defense system engineered to detect, classify, and demodulate out-of-band acoustic, ultrasonic, and electromagnetic covert channel exfiltration from air-gapped critical infrastructure.
+In the tests/ row, update the test count:
 
----
+diff
+- │   └── test_all.py             # 14 unit tests covering all components
++ │   └── test_all.py             # 18 unit tests covering all components
+2. The 4 Missing File Rows (~50 Characters Each)
 
-## Key Capabilities
+Add these missing module entries into your project tree:
 
-- **Multi-Vector Covert Channel Detection**:
-  - **Ultrasonic Audio (18 kHz – 22 kHz)**: Detects inaudible acoustic exfiltration (*MOSQUITO*, *BadBIOS*).
-  - **Fan Acoustic Modulation (100 Hz – 1.8 kHz)**: Tracks CPU/GPU load-induced PWM fan acoustic pitch shifting (*Fansmitter*).
-  - **Parasitic RF Leakage (SDR & RF Proxies)**: Identifies electromagnetic bus radiation (*GSMem*, *AirHopper*, *RAMBO*).
-- **Hybrid Neural & Statistical Ensemble**:
-  - PyTorch Deep Autoencoder trained on ambient baseline server room acoustics.
-  - Cell-Averaging Constant False Alarm Rate (**CA-CFAR**) spectral peak detector.
-  - Cumulative Sum (**CUSUM**) temporal drift tracker.
-  - Dynamic adaptive Z-score thresholding with zero false positives.
-- **Real-Time Covert Demodulation & Protocol Decoding**:
-  - **2-FSK Demodulator**: Frequency discriminator assembling Mark (19.5 kHz) and Space (20.5 kHz) tones into decoded ASCII payload streams.
-  - **Morse Code Demodulator**: Schmitt-trigger envelope detector with adaptive dot-timing recovery.
-- **Rich Terminal UI & SIEM Integration**:
-  - Live 64-bin color spectral waterfall with frequency axis markers.
-  - Real-time telemetry: Peak Frequency, SNR (dB), Wiener Flatness, Reconstruction Loss, Confidence %.
-  - Live decoded plaintext stream buffer.
-  - Structured audit trail logged to `covert_channel_alerts.json` with MITRE ATT&CK mapping (**T1052.001**).
-- **Red-Team Covert Channel Simulator**:
-  - Multi-vector adversarial payload generator (`mock_malware.py`) producing ultrasonic FSK WAV audio, CPU fan load bursts, and memory bus thrashing.
-
----
-
-## Project Structure
-
-```
-AetherHound_Production_Ready_v2/
-├── config/
-│   └── settings.yaml           # Central runtime, DSP, vector, and SIEM thresholds
+diff
+  ├── docs/
++ │   ├── project_report.md       # Full SIGINT milestone technical report
++ │   └── week1_week2_writeup.md  # Formal Week 1 & 2 milestone write-up
+  │   └── threat_model.md         # Comprehensive physical threat model & attack surface
+  ├── src/
++ │   ├── threat_classifier.py    # MITRE ATT&CK T1052.001 attribution engine
+Updated Tree Block (Ready to Copy-Paste)
+text
 ├── docs/
-│   └── threat_model.md         # Comprehensive physical threat model & attack surface
+│   ├── project_report.md        # Technical report & milestone matrix
+│   ├── threat_model.md          # Physical threat model & attack surface
+│   └── week1_week2_writeup.md   # Formal Week 1 & 2 write-up
 ├── models/
 │   ├── baseline_autoencoder.pth # Trained PyTorch autoencoder weights
-│   └── baseline_metadata.json   # Statistical calibration thresholds & metrics
+│   └── baseline_metadata.json   # Statistical calibration thresholds
 ├── src/
-│   ├── cli_monitor.py          # Real-time multi-panel Rich dashboard & SIEM stream
-│   ├── covert_demodulator.py   # 2-FSK, Morse, and OOK protocol demodulator
-│   ├── dsp_pipeline.py         # Butterworth SOS filters, FFT, spectral features, noise floor
-│   ├── mock_malware.py         # Red-team multi-vector malware simulator
-│   ├── model.py                # Autoencoder, TemporalConv1D, VAE, & HybridEnsembleDetector
-│   └── train.py                # Self-contained neural training & calibration pipeline
-├── tests/
-│   └── test_all.py             # 14 unit tests covering all components
-└── requirements.txt            # Python dependencies (numpy, scipy, torch, rich, pyyaml)
-```
-
----
-
-## Setup & Quick Start
-
-### 1. Install Dependencies
-```bash
-pip install -r requirements.txt
-```
+│   ├── cli_monitor.py           # Real-time multi-panel Rich dashboard
+│   ├── covert_demodulator.py    # 2-FSK & Morse protocol demodulator
+│   ├── dsp_pipeline.py          # Butterworth SOS filters, FFT, spectral features
+│   ├── mock_malware.py          # Red-team multi-vector malware simulator
+│   ├── model.py                 # Autoencoders & Hybrid CFAR/CUSUM detector
+│   ├── threat_classifier.py     # MITRE ATT&CK attribution & severity engine
+│   └── train.py                 # Neural baseline training pipeline
+└── tests/
+    └── test_all.py              # 18 unit tests covering all components
 
 ### 2. Train Neural Baseline & Calibrate Sensor
 ```bash
