@@ -18,51 +18,101 @@ Morse Code Demodulator: Schmitt-trigger envelope detector with adaptive dot-timi
 Rich Terminal UI & SIEM Integration:
 Live 64-bin color spectral waterfall with frequency axis markers (30+ to 60 FPS).
 Real-time telemetry: Peak Frequency, SNR (dB), Wiener Flatness, Reconstruction Loss, Confidence %.
+Live decoded plaintext stream buffer.
 Visual alarm banner and local audio buzzer alerting (--buzzer).
 Structured audit trail logged to covert_channel_alerts.json with MITRE ATT&CK mapping (T1052.001).
 Hardware Acceleration & Edge Support:
 Native C++ vectorized DSP matrix math engine (dsp_fast.cpp / Makefile).
 Raspberry Pi 4/5 + HackRF One / RTL-SDR automated deployment scripts.
+Interactive 3D Web Visualizer:
+Standalone browser GUI (web/index.html) featuring an interactive Three.js holographic globe, real-time audio waterfall, and red-team attack injection triggers.
 Red-Team Covert Channel Simulator:
 Multi-vector adversarial payload generator (mock_malware.py) producing ultrasonic FSK WAV audio, CPU fan load bursts, and memory bus thrashing.
 Project Structure
-
-AetherHound_Production_Ready_v2/ ├── config/ │ └── settings.yaml # Central runtime, DSP, vector, and SIEM thresholds ├── docs/ │ ├── project_report.md # Comprehensive technical report & milestone matrix │ ├── threat_model.md # Physical threat model & MITRE T1052.001 analysis │ └── week1_week2_writeup.md # Formal Week 1 & Week 2 submission write-up ├── models/ │ ├── baseline_autoencoder.pth # Trained PyTorch autoencoder weights │ └── baseline_metadata.json # Statistical calibration thresholds & metrics ├── scripts/ │ ├── 99-hackrf.rules # Linux UDEV permissions for HackRF & RTL-SDR │ ├── aetherhound.service # Systemd background service for headless edge nodes │ └── setup_edge.sh # Automated Raspberry Pi & SDR setup script ├── src/ │ ├── cli_monitor.py # Real-time multi-panel Rich dashboard & buzzer alerts │ ├── covert_demodulator.py # 2-FSK, Morse, and OOK protocol demodulator │ ├── dsp_fast.cpp # C++ high-performance matrix math & CFAR acceleration │ ├── dsp_fast.py # Python ctypes bridge for C++ DSP library │ ├── dsp_pipeline.py # Butterworth SOS filters, FFT, spectral features, noise floor │ ├── gnuradio_flowgraph.py # GNU Radio DSP flowgraph pipeline │ ├── hardware_capture.py # RTL-SDR, HackRF, and ultrasonic mic ingestion layer │ ├── mock_malware.py # Red-team multi-vector malware simulator │ ├── model.py # Autoencoder, TemporalConv1D, VAE & HybridEnsembleDetector │ ├── threat_classifier.py # MITRE ATT&CK TTP attribution & severity scoring │ └── train.py # Self-contained neural training & calibration pipeline ├── tests/ │ └── test_all.py # 18 unit tests covering all modules (100% passing) ├── web/ │ └── index.html # Cinematic 3D Three.js visualizer & live emulator GUI ├── Makefile # C++ compilation configuration └── requirements.txt # Python dependencies (numpy, scipy, torch, rich, pyyaml)
-
+text
+AetherHound_Advanced_v4/
+├── config/
+│   └── settings.yaml            # Central runtime, DSP, vector, and SIEM thresholds
+├── docs/
+│   ├── project_report.md        # Comprehensive technical report & milestone matrix
+│   └── threat_model.md          # Physical threat model & MITRE T1052.001 analysis
+├── models/
+│   ├── baseline_autoencoder.pth # Trained PyTorch autoencoder weights
+│   └── baseline_metadata.json   # Statistical calibration thresholds & metrics
+├── scripts/
+│   ├── 99-hackrf.rules          # Linux UDEV permissions for HackRF & RTL-SDR
+│   ├── aetherhound.service      # Systemd background service for headless edge nodes
+│   └── setup_edge.sh            # Automated Raspberry Pi & SDR setup script
+├── src/
+│   ├── cli_monitor.py           # Real-time multi-panel Rich dashboard & buzzer alerts
+│   ├── covert_demodulator.py    # 2-FSK, Morse, and OOK protocol demodulator
+│   ├── dsp_fast.cpp             # C++ high-performance matrix math & CFAR acceleration
+│   ├── dsp_fast.py              # Python ctypes bridge for C++ DSP library
+│   ├── dsp_pipeline.py          # Butterworth SOS filters, FFT, spectral features, noise floor
+│   ├── gnuradio_flowgraph.py    # GNU Radio DSP flowgraph pipeline
+│   ├── hardware_capture.py      # RTL-SDR, HackRF, and ultrasonic mic ingestion layer
+│   ├── mock_malware.py          # Red-team multi-vector malware simulator
+│   ├── model.py                 # Autoencoder, TemporalConv1D, VAE & HybridEnsembleDetector
+│   ├── threat_classifier.py     # MITRE ATT&CK TTP attribution & severity scoring
+│   └── train.py                 # Self-contained neural training & calibration pipeline
+├── tests/
+│   └── test_all.py              # 18 unit tests covering all modules (100% passing)
+├── web/
+│   └── index.html               # Cinematic 3D Three.js visualizer & live emulator GUI
+├── covert_channel_alerts.json   # Structured SIEM incident log
+├── Makefile                     # C++ compilation configuration
+├── requirements.txt             # Python dependencies (numpy, scipy, torch, rich, pyyaml)
+└── .gitignore                   # Standard Python & SIGINT log exclusions
 Setup & Quick Start
-
-Install Dependencies: pip install -r requirements.txt
-
-Train Neural Baseline & Calibrate Sensor: python src/train.py
-
-Launch the Live SIGINT Terminal Dashboard:
-
-Standard 30+ FPS live waterfall display:
-
+1. Install Dependencies
+bash
+pip install -r requirements.txt
+2. Train Neural Baseline & Calibrate Sensor
+bash
+python src/train.py
+3. Launch the Live SIGINT Terminal Dashboard
+bash
+# Standard 30+ FPS live waterfall display:
 python src/cli_monitor.py --mode advanced
-
-With local audio buzzer alert enabled:
-
+# With physical audio buzzer / bell alert:
 python src/cli_monitor.py --mode advanced --buzzer
-
-In headless daemon mode for SIEM ingestion:
-
+# In headless daemon mode for SIEM ingestion:
 python src/cli_monitor.py --mode headless --ticks 100
+4. Run Red-Team Malware Simulation
 
-Run Red-Team Malware Simulation:
+In a separate terminal, test detection by triggering physical covert channel exfiltration:
 
-Ultrasonic 2-FSK acoustic exfiltration (synthesizes inaudible audio)
-
+bash
+# Ultrasonic 2-FSK acoustic exfiltration (synthesizes inaudible audio)
 python src/mock_malware.py --vector ultrasonic_fsk --payload "TOP_SECRET_FLAG"
-
-CPU cooling fan acoustic modulation (Morse Code)
-
+# CPU cooling fan acoustic modulation (Morse Code)
 python src/mock_malware.py --vector fan_morse --payload "SOS"
-
-Parasitic RF memory bus emission
-
+# Parasitic RF memory bus emission
 python src/mock_malware.py --vector rf_burst
+5. Run Verification Test Suite
+bash
+python tests/test_all.py
 
-Run Verification Test Suite: python tests/test_all.py
+All 18 unit tests will execute and verify the hardware abstraction, GNU Radio flowgraph, C++ acceleration, DSP pipeline, neural models, demodulators, and threat classifier.
 
-All 18 unit tests will execute and verify the entire system.
+6. Launch the Interactive 3D Web GUI
+
+Open the visualizer directly in any modern browser:
+
+bash
+# On Windows:
+start web/index.html
+# On Linux:
+xdg-open web/index.html
+Edge Device Deployment (Raspberry Pi + HackRF)
+Connect the HackRF One / RTL-SDR and ultrasonic microphone to your Raspberry Pi 4/5.
+Execute the automated edge installer:
+bash
+bash scripts/setup_edge.sh
+Enable the persistent systemd service for headless background monitoring:
+bash
+sudo cp scripts/aetherhound.service /etc/systemd/system/
+sudo systemctl enable --now aetherhound.service
+License & Operational Usage
+
+Developed for high-security defense and air-gapped critical infrastructure auditing. Compliant with MITRE ATT&CK Physical Security & Anti-Exfiltration defense matrices.
