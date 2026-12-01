@@ -36,43 +36,6 @@ AetherHound Advanced is an enterprise-grade hardware-software Signals Intelligen
 
 ## Project Structure
 
-```text
-AetherHound_Advanced_v4/
-├── config/
-│   └── settings.yaml            # Central runtime, DSP, vector, and SIEM thresholds
-├── docs/
-│   ├── project_report.md        # Comprehensive technical report & milestone matrix
-│   └── threat_model.md          # Physical threat model & MITRE T1052.001 analysis
-├── models/
-│   ├── baseline_autoencoder.pth # Trained PyTorch autoencoder weights
-│   └── baseline_metadata.json   # Statistical calibration thresholds & metrics
-├── scripts/
-│   ├── 99-hackrf.rules          # Linux UDEV permissions for HackRF & RTL-SDR
-│   ├── aetherhound.service      # Systemd background service for headless edge nodes
-│   └── setup_edge.sh            # Automated Raspberry Pi & SDR setup script
-├── src/
-│   ├── cli_monitor.py           # Real-time multi-panel Rich dashboard & buzzer alerts
-│   ├── covert_demodulator.py    # 2-FSK, Morse, and OOK protocol demodulator
-│   ├── dsp_fast.cpp             # C++ high-performance matrix math & CFAR acceleration
-│   ├── dsp_fast.py              # Python ctypes bridge for C++ DSP library
-│   ├── dsp_pipeline.py          # Butterworth SOS filters, FFT, spectral features, noise floor
-│   ├── gnuradio_flowgraph.py    # GNU Radio DSP flowgraph pipeline
-│   ├── hardware_capture.py      # RTL-SDR, HackRF, and ultrasonic mic ingestion layer
-│   ├── mock_malware.py          # Red-team multi-vector malware simulator
-│   ├── model.py                 # Autoencoder, TemporalConv1D, VAE & HybridEnsembleDetector
-│   ├── threat_classifier.py     # MITRE ATT&CK TTP attribution & severity scoring
-│   └── train.py                 # Self-contained neural training & calibration pipeline
-├── tests/
-│   └── test_all.py              # 18 unit tests covering all modules (100% passing)
-├── web/
-│   └── index.html               # Cinematic 3D Three.js visualizer & live emulator GUI
-├── covert_channel_alerts.json   # Structured SIEM incident log
-├── Makefile                     # C++ compilation configuration
-├── requirements.txt             # Python dependencies (numpy, scipy, torch, rich, pyyaml)
-└── .gitignore                   # Standard Python & SIGINT log exclusions
-```
-
----
 
 ## Setup & Quick Start
 
