@@ -1,0 +1,9 @@
+{
+  "model_type": "SpectrogramAutoencoder",
+  "input_dim": 64,
+  "mean_baseline_loss": 0.004699,
+  "std_baseline_loss": 0.000423,
+  "calibrated_base_threshold": 0.005968,
+  "trained_samples": 3200,
+  "training_epochs": 50
+}

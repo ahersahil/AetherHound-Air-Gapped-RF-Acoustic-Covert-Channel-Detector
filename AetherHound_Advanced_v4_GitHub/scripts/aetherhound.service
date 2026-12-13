@@ -1,0 +1,14 @@
+[Unit]
+Description=AetherHound SIGINT Air-Gap Covert Channel Defense Daemon
+After=network.target sound.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/AetherHound
+ExecStart=/usr/bin/python3 src/cli_monitor.py --mode headless
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

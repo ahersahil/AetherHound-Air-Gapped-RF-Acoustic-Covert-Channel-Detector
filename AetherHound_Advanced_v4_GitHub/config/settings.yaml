@@ -1,0 +1,62 @@
+# ==============================================================================
+# AetherHound Advanced SIGINT Defense Configuration
+# Air-Gapped RF, Acoustic, & Electromagnetic Covert Channel Detector
+# ==============================================================================
+
+system:
+  sample_rate_hz: 44100
+  fft_bins: 64
+  chunk_duration_sec: 0.25
+  fft_window: "hann"             # Options: hann, hamming, blackman
+  history_depth: 32              # Waterfall history lines
+  active_mode: "advanced"        # Options: standard, advanced, demod, forensic, headless
+
+detection:
+  base_threshold: 0.042
+  adaptive_z_factor: 2.8         # Sensitivity multiplier above moving standard deviation
+  cfar_guard_cells: 2            # Constant False Alarm Rate guard window
+  cfar_training_cells: 8         # CFAR background estimation window
+  cusum_drift_tolerance: 0.015   # Cumulative sum drift sensitivity
+  alert_log_file: "covert_channel_alerts.json"
+  siem_export_format: "json"     # Options: json, syslog, cef
+  auto_recalibration_interval_sec: 120
+
+vectors:
+  ultrasonic:
+    enabled: true
+    min_hz: 18000
+    max_hz: 22000
+    expected_carrier_hz: 20000
+    threat_id: "T1052.001-ACOUSTIC-ULTRASONIC"
+  fan_modulation:
+    enabled: true
+    min_hz: 120
+    max_hz: 1400
+    expected_carrier_hz: 450
+    threat_id: "T1052.001-ACOUSTIC-FAN-PWM"
+  rf_memory_leakage:
+    enabled: true
+    min_hz: 500000
+    max_hz: 25000000
+    threat_id: "T1052.001-RF-BUS-EMISSION"
+
+demodulation:
+  enabled: true
+  protocols:
+    - morse
+    - fsk
+    - ook
+  fsk:
+    mark_freq_hz: 19500
+    space_freq_hz: 20500
+    baud_rate: 20
+  morse:
+    base_unit_sec: 0.12
+  confidence_cutoff: 0.65
+
+hardware:
+  audio_input_device: "default"
+  enable_sdr: false
+  sdr_center_freq_hz: 433920000
+  sdr_sample_rate: 2048000
+  sdr_gain_db: 32.0
