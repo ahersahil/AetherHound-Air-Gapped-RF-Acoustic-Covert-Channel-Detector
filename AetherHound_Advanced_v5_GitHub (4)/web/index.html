@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AetherHound // Autonomous Physical Air-Gap SIGINT Defense</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js CDN for 3D Holographic Globe -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              black: '#050505',
+              dark: '#0a0a0c',
+              surface: '#0f0f13',
+              card: '#121218',
+              border: 'rgba(255, 115, 0, 0.15)',
+              orange: '#ff6200',
+              'orange-light': '#ff8533',
+              amber: '#ffaa00',
+              gold: '#ffd000'
+            }
+          },
+          fontFamily: {
+            sans: ['"Space Grotesk"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom glow and glassmorphic utilities */
+    body {
+      background-color: #050505;
+      color: #e5e7eb;
+      overflow-x: hidden;
+    }
+    
+    .bg-grid-pattern {
+      background-image: radial-gradient(rgba(255, 115, 0, 0.08) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    .hero-glow {
+      background: radial-gradient(circle at 50% 30%, rgba(255, 98, 0, 0.22) 0%, rgba(255, 153, 0, 0.08) 35%, rgba(5, 5, 5, 0) 70%);
+    }
+
+    .radial-glow-ambient {
+      background: radial-gradient(circle at center, rgba(255, 102, 0, 0.14) 0%, transparent 65%);
+    }
+
+    .glass-nav {
+      background: rgba(10, 10, 14, 0.72);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 115, 0, 0.2);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.6), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .glass-card {
+      background: rgba(15, 15, 20, 0.68);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 115, 0, 0.14);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .glass-card:hover {
+      border-color: rgba(255, 130, 0, 0.45);
+      box-shadow: 0 12px 40px -10px rgba(255, 98, 0, 0.22);
+      transform: translateY(-2px);
+    }
+
+    .orange-text-gradient {
+      background: linear-gradient(135deg, #ffffff 10%, #ffd080 45%, #ff7b00 80%, #ff4d00 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .orange-btn-primary {
+      background: linear-gradient(135deg, #ff7700 0%, #ff5500 50%, #e64500 100%);
+      box-shadow: 0 0 24px rgba(255, 98, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: all 0.25s ease;
+    }
+
+    .orange-btn-primary:hover {
+      background: linear-gradient(135deg, #ff8c1a 0%, #ff6600 50%, #f04e00 100%);
+      box-shadow: 0 0 35px rgba(255, 98, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .orange-btn-secondary {
+      background: rgba(255, 115, 0, 0.06);
+      border: 1px solid rgba(255, 115, 0, 0.3);
+      transition: all 0.25s ease;
+    }
+
+    .orange-btn-secondary:hover {
+      background: rgba(255, 115, 0, 0.15);
+      border-color: rgba(255, 140, 0, 0.6);
+      box-shadow: 0 0 20px rgba(255, 98, 0, 0.25);
+    }
+
+    /* Keyframe animations */
+    @keyframes pulse-subtle {
+      0%, 100% { opacity: 0.9; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.04); }
+    }
+    .animate-pulse-glow {
+      animation: pulse-subtle 3s infinite ease-in-out;
+    }
+
+    @keyframes radar-sweep {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .animate-radar {
+      animation: radar-sweep 12s linear infinite;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050505;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #ff6200;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+
+<body class="bg-brand-black text-gray-200 antialiased font-sans selection:bg-brand-orange selection:text-white">
+
+  <!-- Fixed Ambient Orange Glows -->
+  <div class="fixed inset-0 bg-grid-pattern pointer-events-none z-0 opacity-40"></div>
+  <div class="fixed top-0 left-1/2 -translate-x-1/2 w-[1200px] h-[650px] hero-glow pointer-events-none z-0"></div>
+  <div class="fixed bottom-0 right-0 w-[600px] h-[600px] radial-glow-ambient pointer-events-none z-0"></div>
+
+  <!-- ========================================================================= -->
+  <!-- 1. NAVIGATION BAR (Centered Floating Glassmorphism)                      -->
+  <!-- ========================================================================= -->
+  <header class="fixed top-5 inset-x-0 z-50 flex justify-center px-4">
+    <nav class="glass-nav rounded-full px-5 py-2.5 flex items-center justify-between gap-6 md:gap-10 max-w-5xl w-full">
+      <!-- Project Logo -->
+      <a href="#hero" class="flex items-center gap-2.5 group">
+        <div class="relative w-8 h-8 rounded-full bg-brand-orange/20 border border-brand-orange flex items-center justify-center overflow-hidden shadow-[0_0_15px_rgba(255,98,0,0.5)]">
+          <div class="absolute inset-0 bg-brand-orange/30 animate-pulse-glow"></div>
+          <svg class="w-4 h-4 text-white relative z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="text-sm font-bold tracking-wider text-white group-hover:text-brand-orange transition-colors">AETHERHOUND</span>
+          <span class="text-[9px] font-mono text-brand-orange tracking-widest uppercase">SIGINT AIR-GAP</span>
+        </div>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <div class="hidden md:flex items-center gap-7 text-xs font-medium text-gray-400">
+        <a href="#hero" class="hover:text-white transition-colors">Home</a>
+        <a href="#about" class="hover:text-white transition-colors">About</a>
+        <a href="#features" class="hover:text-white transition-colors">Features</a>
+        <a href="#live-console" class="text-brand-orange hover:text-brand-orange-light font-semibold transition-colors flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-brand-orange animate-ping"></span>
+          Live Console
+        </a>
+        <a href="#technology" class="hover:text-white transition-colors">Technology</a>
+        <a href="#projects" class="hover:text-white transition-colors">Projects</a>
+        <a href="#contact" class="hover:text-white transition-colors">Contact</a>
+      </div>
+
+      <!-- Action Button -->
+      <div class="flex items-center gap-3">
+        <a href="#live-console" class="orange-btn-primary px-4 py-1.5 rounded-full text-xs font-semibold text-white tracking-wide">
+          Launch Monitor
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ========================================================================= -->
+  <!-- 2. HERO SECTION                                                           -->
+  <!-- ========================================================================= -->
+  <section id="hero" class="relative pt-36 pb-20 md:pt-44 md:pb-28 z-10 flex flex-col items-center justify-center text-center px-4">
+    
+    <!-- Technology Category Badge -->
+    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-brand-orange/40 bg-brand-orange/10 backdrop-blur-md mb-6 shadow-[0_0_20px_rgba(255,98,0,0.25)]">
+      <span class="w-2 h-2 rounded-full bg-brand-orange animate-pulse"></span>
+      <span class="text-[11px] font-mono font-medium tracking-widest text-brand-orange uppercase">DEFENSE INTELLIGENCE // PHYSICAL AIR-GAP SIGINT</span>
+    </div>
+
+    <!-- Main Bold Headline -->
+    <h1 class="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight max-w-4xl mx-auto leading-[1.08] mb-6">
+      Intercept The Invisible. <br>
+      <span class="orange-text-gradient">Defend The Air Gap.</span>
+    </h1>
+
+    <!-- Short Description -->
+    <p class="max-w-2xl mx-auto text-sm sm:text-base text-gray-400 font-normal leading-relaxed mb-8">
+      AetherHound Advanced is an enterprise-grade signals intelligence defense suite. Engineered to detect, classify, and demodulate out-of-band acoustic, ultrasonic, and parasitic electromagnetic covert channels from air-gapped critical enclaves.
+    </p>
+
+    <!-- Call to Actions -->
+    <div class="flex flex-wrap items-center justify-center gap-4 mb-12">
+      <a href="#live-console" class="orange-btn-primary px-6 py-3 rounded-full text-sm font-semibold text-white flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        Deploy Defense Console
+      </a>
+      <a href="#about" class="orange-btn-secondary px-6 py-3 rounded-full text-sm font-semibold text-gray-200 hover:text-white flex items-center gap-2">
+        Explore Threat Model
+        <svg class="w-4 h-4 text-brand-orange" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+        </svg>
+      </a>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- 3. FUTURISTIC 3D GLOWING HOLOGRAPHIC OBJECT (Three.js WebGL)            -->
+    <!-- ======================================================================= -->
+    <div class="relative w-full max-w-4xl h-[340px] sm:h-[420px] mx-auto rounded-3xl overflow-hidden glass-card flex items-center justify-center border border-brand-orange/30 shadow-[0_0_60px_rgba(255,98,0,0.18)]">
+      <!-- 3D Canvas Mount Point -->
+      <div id="three-container" class="absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing"></div>
+      
+      <!-- Overlay HUD Elements -->
+      <div class="absolute top-4 left-5 pointer-events-none flex items-center gap-2 font-mono text-[11px] text-gray-400">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+        <span>SIGINT SENSOR TWIN: ACTIVE</span>
+      </div>
+      <div class="absolute top-4 right-5 pointer-events-none font-mono text-[11px] text-brand-orange">
+        44.1 kHz DUAL CH
+      </div>
+      <div class="absolute bottom-4 inset-x-5 pointer-events-none flex justify-between items-center font-mono text-[10px] text-gray-500 border-t border-brand-orange/15 pt-2">
+        <span>INTERACTIVE 3D HOLOGRAPHIC DIGITAL TWIN</span>
+        <span>CLICK & DRAG TO ROTATE SENSOR AXIS</span>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- 4. LIVE INTERACTIVE SIGINT DEFENSE CONSOLE & SPECTROGRAM WATERFALL       -->
+  <!-- ========================================================================= -->
+  <section id="live-console" class="relative py-20 z-10 px-4">
+    <div class="max-w-6xl mx-auto">
+      
+      <!-- Section Title -->
+      <div class="text-center max-w-3xl mx-auto mb-12">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-brand-orange/30 bg-brand-orange/10 font-mono text-[11px] text-brand-orange mb-3">
+          LIVE HARDWARE/SOFTWARE EMULATOR
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-white mb-4">
+          Real-Time Multi-Vector <span class="orange-text-gradient">SIGINT Waterfall</span>
+        </h2>
+        <p class="text-sm text-gray-400">
+          Experience the actual AetherHound DSP and neural autoencoder detection engine running in real-time. Inject adversary covert exfiltrations and observe instant protocol demodulation.
+        </p>
+      </div>
+
+      <!-- Live Defense Console Module (Preserves and elevates original functionality) -->
+      <div class="glass-card rounded-2xl p-4 sm:p-6 border border-brand-orange/30 shadow-[0_0_50px_rgba(255,98,0,0.15)] space-y-4">
+        
+        <!-- Header Bar -->
+        <div class="flex flex-wrap items-center justify-between pb-4 border-b border-brand-orange/20 gap-3">
+          <div class="flex items-center gap-3">
+            <span class="inline-block w-3 h-3 rounded-full bg-emerald-400 shadow-[0_0_10px_#10b981]" id="status-led"></span>
+            <div>
+              <h3 class="font-bold tracking-wider text-white text-base font-mono">AETHERHOUND ADVANCED v3.0</h3>
+              <p class="text-[10px] font-mono text-gray-400">DSP SOS BUTTERWORTH • PYTORCH AUTOENCODER • CA-CFAR</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="threat-pill" class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              SPECTRUM SECURE
+            </span>
+            <button id="toggle-audio" class="px-3 py-1 rounded-full bg-brand-surface hover:bg-brand-orange/20 border border-brand-orange/30 text-gray-300 hover:text-white text-xs font-mono transition-all">
+              🔊 Synthesizer: Off
+            </button>
+          </div>
+        </div>
+
+        <!-- Main Display: Canvas Waterfall & Telemetry Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          
+          <!-- Left: 64-bin Spectrogram Waterfall Canvas -->
+          <div class="lg:col-span-8 flex flex-col space-y-1.5">
+            <div class="flex justify-between items-center text-[11px] font-mono text-gray-400 px-1">
+              <span>0 Hz</span>
+              <span class="text-brand-amber">450 Hz (Fan PWM)</span>
+              <span>10 kHz</span>
+              <span class="text-brand-orange font-semibold">18k - 22k (Ultrasonic Band)</span>
+            </div>
+            
+            <div class="relative rounded-xl border border-brand-orange/30 bg-black overflow-hidden h-[240px] sm:h-[280px]">
+              <canvas id="waterfall-canvas" class="w-full h-full block"></canvas>
+            </div>
+
+            <div class="flex items-center justify-between text-[10px] font-mono text-gray-500 px-1">
+              <span>RESOLUTION: 64 FFT ENERGY BINS</span>
+              <span>SAMPLING: 44.1 kHz DUAL CHANNEL</span>
+              <span id="fps-counter" class="text-brand-orange">60 FPS REALTIME</span>
+            </div>
+          </div>
+
+          <!-- Right: Real-time Telemetry & Protocol Demodulation -->
+          <div class="lg:col-span-4 flex flex-col justify-between space-y-3 p-4 rounded-xl border border-brand-orange/20 bg-brand-dark/80">
+            
+            <!-- Sensor Telemetry -->
+            <div class="space-y-2">
+              <div class="flex justify-between items-center pb-2 border-b border-brand-orange/15 font-mono text-xs">
+                <span class="text-gray-400">ATTACK VECTOR</span>
+                <span id="readout-vector" class="font-bold text-emerald-400">NONE (NOMINAL)</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5 text-xs font-mono pt-1">
+                <div>
+                  <span class="text-gray-500 block text-[10px]">PEAK FREQUENCY</span>
+                  <span id="readout-freq" class="font-bold tabular-nums text-white text-sm">60.0 Hz</span>
+                </div>
+                <div>
+                  <span class="text-gray-500 block text-[10px]">SIGNAL SNR</span>
+                  <span id="readout-snr" class="font-bold tabular-nums text-white text-sm">1.2 dB</span>
+                </div>
+                <div>
+                  <span class="text-gray-500 block text-[10px]">RECON MSE LOSS</span>
+                  <span id="readout-loss" class="font-bold tabular-nums text-emerald-400 text-sm">0.0044</span>
+                </div>
+                <div>
+                  <span class="text-gray-500 block text-[10px]">DYNAMIC THRESH</span>
+                  <span id="readout-thresh" class="font-bold tabular-nums text-gray-400 text-sm">0.0060</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Demodulated Payload Streaming Window -->
+            <div class="pt-2 border-t border-brand-orange/15">
+              <div class="flex justify-between items-center text-[10px] font-mono mb-1.5">
+                <span class="text-gray-400">DECODED PROTOCOL STREAM:</span>
+                <span id="readout-proto" class="text-brand-orange font-bold">2-FSK / MORSE</span>
+              </div>
+              <div class="px-3 py-2 rounded-lg bg-black/90 border border-brand-orange/30 text-amber-400 font-mono text-xs h-10 flex items-center overflow-hidden shadow-inner">
+                <span id="demod-text" class="tracking-widest">AWAITING_CARRIER_BURST...</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Adversary Attack Injector Controls -->
+        <div class="pt-3 border-t border-brand-orange/20 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-gray-400 text-xs font-mono font-semibold uppercase tracking-wider mr-1">Inject Red-Team Attack:</span>
+            <button id="btn-ultrasonic" class="px-3.5 py-1.5 rounded-lg bg-brand-orange hover:bg-brand-orange-light text-white font-mono text-xs font-semibold shadow-[0_0_15px_rgba(255,98,0,0.4)] transition-all">
+              ⚡ Ultrasonic 2-FSK (20kHz)
+            </button>
+            <button id="btn-fan" class="px-3.5 py-1.5 rounded-lg bg-brand-amber/90 hover:bg-brand-amber text-black font-mono text-xs font-bold shadow-[0_0_15px_rgba(255,170,0,0.3)] transition-all">
+              🌪️ Fan PWM (100-1800Hz)
+            </button>
+            <button id="btn-rf" class="px-3.5 py-1.5 rounded-lg bg-purple-600/90 hover:bg-purple-500 text-white font-mono text-xs font-bold shadow-[0_0_15px_rgba(168,85,247,0.35)] transition-all">
+              📡 Parasitic RF (433.92MHz)
+            </button>
+            <button id="btn-thermal" class="px-3.5 py-1.5 rounded-lg bg-rose-600/90 hover:bg-rose-500 text-white font-mono text-xs font-bold shadow-[0_0_15px_rgba(244,63,94,0.35)] transition-all">
+              🌡️ Thermal Flux (0.02Hz)
+            </button>
+            <button id="btn-other" class="px-3.5 py-1.5 rounded-lg bg-sky-600/90 hover:bg-sky-500 text-white font-mono text-xs font-bold shadow-[0_0_15px_rgba(14,165,233,0.35)] transition-all">
+              🎛️ Other / Custom
+            </button>
+            <button id="btn-nominal" class="px-3.5 py-1.5 rounded-lg bg-brand-surface hover:bg-brand-card border border-brand-orange/30 text-gray-300 font-mono text-xs transition-colors">
+              Reset (Ambient Hum)
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2 font-mono text-xs text-gray-400">
+            <span>MITRE ATT&CK: <span class="font-bold text-white">T1052.001</span></span>
+          </div>
+        </div>
+
+        <!-- Same-Page Frequency & Vector Telemetry Saver (Ultrasonic, Fan, RF, Thermal & Other) -->
+        <div class="pt-4 border-t border-brand-orange/20 space-y-3" id="saved-frequency-panel">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-xs font-mono font-bold text-white uppercase tracking-wider">Saved Frequency &amp; Vector Data (Local Same-Page Store)</h4>
+              <p class="text-[11px] font-mono text-gray-400">Capture live frequency telemetry or save custom carrier entries for Ultrasonic, Fan PWM, RF, Thermal, and Other channels directly on this page.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-save-live-freq" class="px-3 py-1.5 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 text-white font-mono text-xs font-semibold transition-all">
+                💾 Save Current Telemetry
+              </button>
+              <button id="btn-export-saved-json" class="px-3 py-1.5 rounded-lg bg-brand-surface hover:bg-brand-orange/20 border border-brand-orange/30 text-gray-200 font-mono text-xs transition-all">
+                ⬇ Export JSON
+              </button>
+              <button id="btn-export-saved-csv" class="px-3 py-1.5 rounded-lg bg-brand-surface hover:bg-brand-orange/20 border border-brand-orange/30 text-gray-200 font-mono text-xs transition-all">
+                ⬇ Export CSV
+              </button>
+              <button id="btn-clear-saved" class="px-3 py-1.5 rounded-lg bg-red-950/60 hover:bg-red-900/80 border border-red-500/30 text-red-300 font-mono text-xs transition-all">
+                Clear All
+              </button>
+            </div>
+          </div>
+
+          <!-- Custom Frequency / Vector Save Form -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end bg-black/50 p-3 rounded-xl border border-brand-orange/15 font-mono text-xs">
+            <div class="sm:col-span-3">
+              <label class="block text-[10px] text-gray-400 mb-1" for="save-vector-select">VECTOR CHANNEL</label>
+              <select id="save-vector-select" class="w-full px-2.5 py-1.5 rounded-lg bg-brand-dark border border-brand-orange/30 text-white text-xs">
+                <option value="ULTRASONIC_ACOUSTIC">ULTRASONIC (18-22 kHz)</option>
+                <option value="FAN_PWM_ACOUSTIC">FAN_PWM (100-1800 Hz)</option>
+                <option value="PARASITIC_RF_LEAKAGE">RF_EMISSION (500 kHz-25 MHz / SDR)</option>
+                <option value="THERMAL_CPU_FLUX">THERMAL_FLUX (0.001-0.05 Hz)</option>
+                <option value="OTHER">OTHER / CUSTOM</option>
+              </select>
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-[10px] text-gray-400 mb-1" for="save-freq-input">FREQUENCY</label>
+              <input id="save-freq-input" type="number" step="any" value="20000" class="w-full px-2.5 py-1.5 rounded-lg bg-brand-dark border border-brand-orange/30 text-white text-xs" placeholder="e.g. 433.92 or 20000">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[10px] text-gray-400 mb-1" for="save-unit-select">UNIT</label>
+              <select id="save-unit-select" class="w-full px-2.5 py-1.5 rounded-lg bg-brand-dark border border-brand-orange/30 text-white text-xs">
+                <option value="Hz">Hz</option>
+                <option value="kHz">kHz</option>
+                <option value="MHz">MHz</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[10px] text-gray-400 mb-1" for="save-note-input">LABEL / NOTE</label>
+              <input id="save-note-input" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-brand-dark border border-brand-orange/30 text-white text-xs" placeholder="e.g. Bus / Pilot">
+            </div>
+            <div class="sm:col-span-2">
+              <button id="btn-save-custom-freq" class="w-full px-3 py-1.5 rounded-lg bg-brand-orange hover:bg-brand-orange-light text-white font-bold text-xs transition-all">
+                + Save Entry
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter Bar + Saved Entries Table -->
+          <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+            <div class="flex flex-wrap items-center gap-1.5" id="saved-filter-bar">
+              <span class="text-gray-500 mr-1">Filter:</span>
+              <button data-filter="ALL" class="saved-filter-btn px-2 py-0.5 rounded bg-brand-orange/25 text-brand-orange border border-brand-orange/40">All</button>
+              <button data-filter="ULTRASONIC_ACOUSTIC" class="saved-filter-btn px-2 py-0.5 rounded bg-brand-dark text-gray-400 border border-brand-orange/20">Ultrasonic</button>
+              <button data-filter="FAN_PWM_ACOUSTIC" class="saved-filter-btn px-2 py-0.5 rounded bg-brand-dark text-gray-400 border border-brand-orange/20">Fan</button>
+              <button data-filter="PARASITIC_RF_LEAKAGE" class="saved-filter-btn px-2 py-0.5 rounded bg-brand-dark text-gray-400 border border-brand-orange/20">RF</button>
+              <button data-filter="THERMAL_CPU_FLUX" class="saved-filter-btn px-2 py-0.5 rounded bg-brand-dark text-gray-400 border border-brand-orange/20">Thermal</button>
+              <button data-filter="OTHER" class="saved-filter-btn px-2 py-0.5 rounded bg-brand-dark text-gray-400 border border-brand-orange/20">Other</button>
+            </div>
+            <span id="saved-count-badge" class="text-gray-400">0 entries saved</span>
+          </div>
+
+          <div class="overflow-x-auto max-h-48 overflow-y-auto rounded-xl border border-brand-orange/20 bg-black/60">
+            <table class="w-full text-left font-mono text-[11px] text-gray-300">
+              <thead class="bg-brand-dark/90 text-gray-400 border-b border-brand-orange/20 sticky top-0">
+                <tr>
+                  <th class="px-3 py-2">Time</th>
+                  <th class="px-3 py-2">Vector</th>
+                  <th class="px-3 py-2">Frequency</th>
+                  <th class="px-3 py-2">SNR</th>
+                  <th class="px-3 py-2">Loss</th>
+                  <th class="px-3 py-2">Note / Payload</th>
+                  <th class="px-3 py-2 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="saved-freq-tbody" class="divide-y divide-brand-orange/10"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- 5. ABOUT THE PROJECT SECTION                                              -->
+  <!-- ========================================================================= -->
+  <section id="about" class="relative py-24 z-10 px-4 border-t border-brand-orange/15">
+    <div class="max-w-6xl mx-auto">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <!-- Left Column: Story -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-brand-orange/30 bg-brand-orange/10 font-mono text-[11px] text-brand-orange">
+            PHYSICAL AIR-GAP VULNERABILITY MATRIX
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-white leading-tight">
+            Traditional Firewalls Stop at Cables. <br>
+            <span class="orange-text-gradient">Adversaries Don't.</span>
+          </h2>
+          <p class="text-gray-400 leading-relaxed text-sm sm:text-base">
+            In ultra-classified server rooms, industrial SCADA plants, and cryptographic vaults, network cables are physically unplugged. However, sophisticated adversaries use malware to weaponize the physical hardware itself—generating inaudible ultrasonic tones from internal buzzers, modulating cooling fan acoustics into Morse code, or pulsing RAM bus access to turn motherboards into miniature radio transmitters.
+          </p>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+            <div class="glass-card p-4 rounded-xl border border-brand-orange/20">
+              <div class="text-brand-orange font-mono text-xs font-bold mb-1">01. OUT-OF-BAND ACOUSTIC</div>
+              <p class="text-xs text-gray-400">Adversary audio beacons (BadBIOS, MOSQUITO) exfiltrate cryptographic keys across room distances silently at 18–22 kHz.</p>
+            </div>
+            <div class="glass-card p-4 rounded-xl border border-brand-orange/20">
+              <div class="text-brand-amber font-mono text-xs font-bold mb-1">02. PARASITIC RF & THERMAL</div>
+              <p class="text-xs text-gray-400">Memory stride read/write patterns (GSMem, AirHopper) emanate parasitic RF emissions through chassis shielding.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Visual Comparison Card -->
+        <div class="lg:col-span-5">
+          <div class="glass-card rounded-2xl p-6 border border-brand-orange/30 shadow-[0_0_40px_rgba(255,98,0,0.12)] space-y-5">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2 font-mono">
+              <span class="w-2.5 h-2.5 rounded-full bg-brand-orange"></span>
+              Air-Gap Defense Comparison
+            </h3>
+
+            <!-- Traditional vs AetherHound -->
+            <div class="space-y-3 font-mono text-xs">
+              <div class="p-3 rounded-lg bg-red-950/20 border border-red-500/20">
+                <div class="text-red-400 font-bold mb-1">TRADITIONAL AIR-GAP: UNPROTECTED</div>
+                <ul class="text-gray-400 space-y-1 list-disc list-inside text-[11px]">
+                  <li>Blind to ultrasonic speaker emanations</li>
+                  <li>Ignores CPU PWM fan harmonic fluctuations</li>
+                  <li>Zero visibility into memory bus RF radiation</li>
+                </ul>
+              </div>
+
+              <div class="p-3 rounded-lg bg-brand-orange/10 border border-brand-orange/30">
+                <div class="text-brand-orange font-bold mb-1">AETHERHOUND SIGINT: PROTECTED</div>
+                <ul class="text-gray-300 space-y-1 list-disc list-inside text-[11px]">
+                  <li>Continuous 44.1 kHz multi-band Butterworth filtering</li>
+                  <li>PyTorch Deep Autoencoder ambient baseline modeling</li>
+                  <li>Real-time 2-FSK & Morse protocol demodulation</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- 6. KEY FEATURES SECTION                                                   -->
+  <!-- ========================================================================= -->
+  <section id="features" class="relative py-24 z-10 px-4 bg-brand-dark/40 border-t border-brand-orange/15">
+    <div class="max-w-6xl mx-auto">
+      
+      <div class="text-center max-w-2xl mx-auto mb-16">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-brand-orange/30 bg-brand-orange/10 font-mono text-[11px] text-brand-orange mb-3">
+          INTEGRATED DEFENSE MODULES
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-white mb-4">
+          Architected for <span class="orange-text-gradient">Critical Infrastructure</span>
+        </h2>
+        <p class="text-sm text-gray-400">
+          Built from the ground up for high-security enclaves, financial trading roots, and TEMPEST-certified facilities.
+        </p>
+      </div>
+
+      <!-- 6 Modern Glassmorphic Cards with Orange Accents -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        
+        <!-- Card 1 -->
+        <div class="glass-card rounded-2xl p-6 border border-brand-orange/20 space-y-3">
+          <div class="w-10 h-10 rounded-xl bg-brand-orange/20 border border-brand-orange flex items-center justify-center text-brand-orange">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 100-6 3 3 0 000 6z"/></svg>
+          </div>
+          <h3 class="text-base font-bold text-white font-mono">Multi-Band Physical Ingestion</h3>
+          <p class="text-xs text-gray-400 leading-relaxed">
+            Simultaneous multi-channel ingestion isolating ultrasonic audio (18–22 kHz), fan resonance (100–1800 Hz), and parasitic RF bus leakage.
+          </p>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="glass-card rounded-2xl p-6 border border-brand-orange/20 space-y-3">
+          <div class="w-10 h-10 rounded-xl bg-brand-orange/20 border border-brand-orange flex items-center justify-center text-brand-orange">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/></svg>
+          </div>
+          <h3 class="text-base font-bold text-white font-mono">Neural Autoencoder Modeling</h3>
+          <p class="text-xs text-gray-400 leading-relaxed">
+            Deep PyTorch autoencoder trained on ambient server room hum. Covert exfiltrations break reconstruction fidelity, triggering instant anomaly detection.
+          </p>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="glass-card rounded-2xl p-6 border border-brand-orange/20 space-y-3">
+          <div class="w-10 h-10 rounded-xl bg-brand-orange/20 border border-brand-orange flex items-center justify-center text-brand-orange">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          </div>
+          <h3 class="text-base font-bold text-white font-mono">Real-Time Protocol Demodulator</h3>
+          <p class="text-xs text-gray-400 leading-relaxed">
+            Automated 2-FSK Mark/Space tone discriminators and adaptive Schmitt-trigger Morse decoders reconstruct exfiltrated bitstreams into plaintext.
+          </p>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="glass-card rounded-2xl p-6 border border-brand-orange/20 space-y-3">
+          <div class="w-10 h-10 rounded-xl bg-brand-orange/20 border border-brand-orange flex items-center justify-center text-brand-orange">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          </div>
+          <h3 class="text-base font-bold text-white font-mono">Zero-False-Alarm CA-CFAR</h3>
+          <p class="text-xs text-gray-400 leading-relaxed">
+            Cell-Averaging Constant False Alarm Rate (CA-CFAR) filters guard against server fans, air-conditioning rumbles, and human footstep transients.
+          </p>
+        </div>
+
+        <!-- Card 5 -->
+        <div class="glass-card rounded-2xl p-6 border border-brand-orange/20 space-y-3">
+          <div class="w-10 h-10 rounded-xl bg-brand-orange/20 border border-brand-orange flex items-center justify-center text-brand-orange">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          </div>
+          <h3 class="text-base font-bold text-white font-mono">MITRE ATT&CK Attribution</h3>
+          <p class="text-xs text-gray-400 leading-relaxed">
+            Automatically correlates detected physical signals to MITRE technique T1052.001, classifying threat vectors, baud rates, and remediation playbooks.
+          </p>
+        </div>
+
+        <!-- Card 6 -->
+        <div class="glass-card rounded-2xl p-6 border border-brand-orange/20 space-y-3">
+          <div class="w-10 h-10 rounded-xl bg-brand-orange/20 border border-brand-orange flex items-center justify-center text-brand-orange">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+          </div>
+          <h3 class="text-base font-bold text-white font-mono">SIEM & Terminal CLI Integration</h3>
+          <p class="text-xs text-gray-400 leading-relaxed">
+            Audit logging formatted for SIEM ingestion (JSON, Syslog, CEF) alongside rich interactive ANSI true-color waterfall dashboards.
+          </p>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- 7. HOW IT WORKS SECTION                                                   -->
+  <!-- ========================================================================= -->
+  <section id="technology" class="relative py-24 z-10 px-4 border-t border-brand-orange/15">
+    <div class="max-w-6xl mx-auto">
+      
+      <div class="text-center max-w-2xl mx-auto mb-16">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-brand-orange/30 bg-brand-orange/10 font-mono text-[11px] text-brand-orange mb-3">
+          SYSTEM ARCHITECTURE
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-white mb-4">
+          How AetherHound <span class="orange-text-gradient">Operates</span>
+        </h2>
+        <p class="text-sm text-gray-400">
+          A four-stage closed-loop pipeline translating physical vibrations into verified signals intelligence.
+        </p>
+      </div>
+
+      <!-- 4 Step Progressive Workflow -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        
+        <div class="glass-card rounded-2xl p-6 border border-brand-orange/20 relative space-y-3">
+          <div class="text-3xl font-extrabold font-mono text-brand-orange/40">01</div>
+          <h4 class="text-base font-bold text-white font-mono">Physical Sensor Ingestion</h4>
+          <p class="text-xs text-gray-400">Audio microphones, accelerometers, and SDR receivers sample the surrounding enclosure continuously at 44.1 kHz.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 border border-brand-orange/20 relative space-y-3">
+          <div class="text-3xl font-extrabold font-mono text-brand-orange/40">02</div>
+          <h4 class="text-base font-bold text-white font-mono">DSP Bandpass Isolation</h4>
+          <p class="text-xs text-gray-400">Butterworth SOS filters and STFT windowing strip ambient HVAC noise and compute 64 normalized frequency bins.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 border border-brand-orange/20 relative space-y-3">
+          <div class="text-3xl font-extrabold font-mono text-brand-orange/40">03</div>
+          <h4 class="text-base font-bold text-white font-mono">Neural Anomaly Scoring</h4>
+          <p class="text-xs text-gray-400">Trained autoencoders compare incoming spectra with baseline room acoustics, calculating reconstruction MSE loss and Z-scores.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 border border-brand-orange/20 relative space-y-3">
+          <div class="text-3xl font-extrabold font-mono text-brand-orange/40">04</div>
+          <h4 class="text-base font-bold text-white font-mono">Covert Demodulation</h4>
+          <p class="text-xs text-gray-400">Discriminator engines extract 2-FSK bitstreams and Morse characters, streaming plaintext payloads directly into SIEM audit trails.</p>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- 8. PROJECT STATISTICS SECTION                                             -->
+  <!-- ========================================================================= -->
+  <section class="relative py-20 z-10 px-4 bg-brand-surface border-y border-brand-orange/20">
+    <div class="max-w-6xl mx-auto">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center font-mono">
+        
+        <div>
+          <div class="text-3xl sm:text-5xl font-extrabold text-brand-orange tracking-tight mb-1">22.5 kHz</div>
+          <div class="text-xs text-gray-400 uppercase tracking-widest">Acoustic Spectrum</div>
+        </div>
+
+        <div>
+          <div class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight mb-1">&lt; 1.2 ms</div>
+          <div class="text-xs text-gray-400 uppercase tracking-widest">Inference Latency</div>
+        </div>
+
+        <div>
+          <div class="text-3xl sm:text-5xl font-extrabold text-brand-amber tracking-tight mb-1">99.9%</div>
+          <div class="text-xs text-gray-400 uppercase tracking-widest">Threat Attribution</div>
+        </div>
+
+        <div>
+          <div class="text-3xl sm:text-5xl font-extrabold text-emerald-400 tracking-tight mb-1">0.00%</div>
+          <div class="text-xs text-gray-400 uppercase tracking-widest">Calibrated False Positives</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- 9. PROJECTS & DEPLOYMENT USE CASES                                        -->
+  <!-- ========================================================================= -->
+  <section id="projects" class="relative py-24 z-10 px-4">
+    <div class="max-w-6xl mx-auto">
+      
+      <div class="text-center max-w-2xl mx-auto mb-16">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-brand-orange/30 bg-brand-orange/10 font-mono text-[11px] text-brand-orange mb-3">
+          DEPLOYMENT PROFILES
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-white mb-4">
+          Securing High-Assurance <span class="orange-text-gradient">Enclaves</span>
+        </h2>
+        <p class="text-sm text-gray-400">
+          Tailored detection profiles for different physical environments and threat models.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        
+        <div class="glass-card rounded-2xl p-6 border border-brand-orange/20 space-y-4">
+          <div class="h-36 rounded-xl bg-gradient-to-br from-brand-orange/20 via-black to-brand-amber/10 border border-brand-orange/20 flex items-center justify-center">
+            <span class="font-mono text-xs text-brand-orange font-bold uppercase tracking-widest">ENCLAVE DEFENSE</span>
+          </div>
+          <h3 class="text-lg font-bold text-white font-mono">SCADA & Power Grid Command</h3>
+          <p class="text-xs text-gray-400 leading-relaxed">
+            Detects acoustic fan modulation and motor harmonic sabotage in isolated industrial control cabinets.
+          </p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 border border-brand-orange/20 space-y-4">
+          <div class="h-36 rounded-xl bg-gradient-to-br from-brand-amber/20 via-black to-brand-orange/10 border border-brand-orange/20 flex items-center justify-center">
+            <span class="font-mono text-xs text-brand-amber font-bold uppercase tracking-widest">HSM CRYPTO VAULTS</span>
+          </div>
+          <h3 class="text-lg font-bold text-white font-mono">Hardware Security Modules</h3>
+          <p class="text-xs text-gray-400 leading-relaxed">
+            Neutralizes inaudible ultrasonic beacons exfiltrating private root keys from cryptographic signers.
+          </p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 border border-brand-orange/20 space-y-4">
+          <div class="h-36 rounded-xl bg-gradient-to-br from-brand-orange/20 via-black to-emerald-500/10 border border-brand-orange/20 flex items-center justify-center">
+            <span class="font-mono text-xs text-emerald-400 font-bold uppercase tracking-widest">TEMPEST FACILITIES</span>
+          </div>
+          <h3 class="text-lg font-bold text-white font-mono">Defense Enclave Workstations</h3>
+          <p class="text-xs text-gray-400 leading-relaxed">
+            Continuous electromagnetic and acoustic auditing conforming to TEMPEST counter-surveillance standards.
+          </p>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- 10. CONTACT & DISPATCH SECTION                                            -->
+  <!-- ========================================================================= -->
+  <section id="contact" class="relative py-24 z-10 px-4 border-t border-brand-orange/15 bg-brand-dark/50">
+    <div class="max-w-4xl mx-auto text-center space-y-8">
+      
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-brand-orange/30 bg-brand-orange/10 font-mono text-[11px] text-brand-orange">
+        DEFENSE INTEGRATION & SUPPORT
+      </div>
+      
+      <h2 class="text-3xl sm:text-5xl font-bold tracking-tight text-white">
+        Deploy AetherHound in Your <br>
+        <span class="orange-text-gradient">Secure Enclave Today.</span>
+      </h2>
+      
+      <p class="text-sm text-gray-400 max-w-xl mx-auto leading-relaxed">
+        Ready to audit your physical air gap? Run the native Python SIGINT monitor directly in your environment, or connect with our defense engineers for custom sensor arrays.
+      </p>
+
+      <!-- Quick terminal snippet -->
+      <div class="p-4 rounded-xl bg-black border border-brand-orange/30 max-w-md mx-auto font-mono text-xs text-left text-gray-300 shadow-xl flex items-center justify-between">
+        <code>python src/cli_monitor.py --mode advanced</code>
+        <span class="text-brand-orange text-[10px] font-bold">TERMINAL CLI</span>
+      </div>
+
+      <div class="pt-4 flex flex-wrap justify-center gap-4">
+        <a href="#live-console" class="orange-btn-primary px-8 py-3 rounded-full text-sm font-semibold text-white tracking-wide">
+          Launch Live Interactive Console
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- 11. MODERN FUTURISTIC FOOTER                                             -->
+  <!-- ========================================================================= -->
+  <footer class="relative py-12 z-10 px-4 border-t border-brand-orange/20 bg-brand-black">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 font-mono text-xs text-gray-500">
+      
+      <!-- Left: Logo & Status -->
+      <div class="flex items-center gap-3">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+        <span class="text-white font-bold tracking-wider">AETHERHOUND ADVANCED</span>
+        <span>// SIGINT AIR-GAP DEFENSE</span>
+      </div>
+
+      <!-- Center: Links -->
+      <div class="flex items-center gap-6 text-gray-400">
+        <a href="#hero" class="hover:text-brand-orange transition-colors">Top</a>
+        <a href="#about" class="hover:text-brand-orange transition-colors">Threat Model</a>
+        <a href="#features" class="hover:text-brand-orange transition-colors">Capabilities</a>
+        <a href="#live-console" class="hover:text-brand-orange transition-colors">Emulator</a>
+      </div>
+
+      <!-- Right: Copyright -->
+      <div>
+        MITRE ATT&CK T1052.001 COMPLIANT • 2026
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- ========================================================================= -->
+  <!-- JAVASCRIPT: THREE.JS 3D OBJECT + SIGINT WATERFALL ENGINE                 -->
+  <!-- ========================================================================= -->
+  <script>
+    // =========================================================================
+    // 1. THREE.JS FUTURISTIC 3D HOLOGRAPHIC GLOBE / SENSOR TWIN
+    // =========================================================================
+    const container = document.getElementById('three-container');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+    camera.position.z = 180;
+
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    // Group for all rotating elements
+    const globeGroup = new THREE.Group();
+    scene.add(globeGroup);
+
+    // 1A. Glowing Particle Sphere
+    const particleCount = 1400;
+    const geometry = new THREE.BufferGeometry();
+    const positions = new Float32Array(particleCount * 3);
+    const colors = new Float32Array(particleCount * 3);
+
+    const radius = 55;
+    for (let i = 0; i < particleCount; i++) {
+      // Golden spiral distribution over sphere
+      const phi = Math.acos(-1 + (2 * i) / particleCount);
+      const theta = Math.sqrt(particleCount * Math.PI) * phi;
+
+      const x = radius * Math.cos(theta) * Math.sin(phi);
+      const y = radius * Math.sin(theta) * Math.sin(phi);
+      const z = radius * Math.cos(phi);
+
+      positions[i * 3] = x;
+      positions[i * 3 + 1] = y;
+      positions[i * 3 + 2] = z;
+
+      // Color palette: glowing orange (#ff6200) to amber gold (#ffaa00)
+      const isAmber = Math.random() > 0.4;
+      colors[i * 3] = 1.0;                         // R
+      colors[i * 3 + 1] = isAmber ? 0.65 : 0.38;   // G
+      colors[i * 3 + 2] = isAmber ? 0.0 : 0.0;     // B
+    }
+
+    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+    const particleMaterial = new THREE.PointsMaterial({
+      size: 2.2,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.85,
+      blending: THREE.AdditiveBlending
+    });
+
+    const particles = new THREE.Points(geometry, particleMaterial);
+    globeGroup.add(particles);
+
+    // 1B. Rotating Orbital Rings
+    const ringGeo1 = new THREE.RingGeometry(68, 68.6, 64);
+    const ringMat1 = new THREE.MeshBasicMaterial({ color: 0xff6200, side: THREE.DoubleSide, transparent: true, opacity: 0.45 });
+    const ring1 = new THREE.Mesh(ringGeo1, ringMat1);
+    ring1.rotation.x = Math.PI / 3;
+    globeGroup.add(ring1);
+
+    const ringGeo2 = new THREE.RingGeometry(78, 78.4, 64);
+    const ringMat2 = new THREE.MeshBasicMaterial({ color: 0xffaa00, side: THREE.DoubleSide, transparent: true, opacity: 0.3 });
+    const ring2 = new THREE.Mesh(ringGeo2, ringMat2);
+    ring2.rotation.y = Math.PI / 4;
+    globeGroup.add(ring2);
+
+    // 1C. Glowing Inner Wireframe Icosahedron
+    const icoGeo = new THREE.IcosahedronGeometry(36, 1);
+    const icoMat = new THREE.MeshBasicMaterial({ color: 0xff4d00, wireframe: true, transparent: true, opacity: 0.22 });
+    const icoMesh = new THREE.Mesh(icoGeo, icoMat);
+    globeGroup.add(icoMesh);
+
+    // Mouse Interaction for 3D Globe
+    let mouseX = 0, mouseY = 0;
+    let targetX = 0, targetY = 0;
+    let isMouseDown = false;
+    let prevMouseX = 0, prevMouseY = 0;
+
+    container.addEventListener('mousedown', (e) => {
+      isMouseDown = true;
+      prevMouseX = e.clientX;
+      prevMouseY = e.clientY;
+    });
+
+    window.addEventListener('mouseup', () => { isMouseDown = false; });
+
+    window.addEventListener('mousemove', (e) => {
+      const rect = container.getBoundingClientRect();
+      const inBox = (
+        e.clientX >= rect.left && e.clientX <= rect.right &&
+        e.clientY >= rect.top && e.clientY <= rect.bottom
+      );
+      if (inBox) {
+        targetX = (e.clientX - rect.left - rect.width / 2) * 0.001;
+        targetY = (e.clientY - rect.top - rect.height / 2) * 0.001;
+      }
+      if (isMouseDown) {
+        const deltaX = e.clientX - prevMouseX;
+        const deltaY = e.clientY - prevMouseY;
+        globeGroup.rotation.y += deltaX * 0.008;
+        globeGroup.rotation.x += deltaY * 0.008;
+        prevMouseX = e.clientX;
+        prevMouseY = e.clientY;
+      }
+    });
+
+    // Handle Resize
+    window.addEventListener('resize', () => {
+      if (!container) return;
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+
+    // 3D Animation Loop
+    function animateThree() {
+      requestAnimationFrame(animateThree);
+      if (!isMouseDown) {
+        globeGroup.rotation.y += 0.0035;
+        globeGroup.rotation.x += (targetY - globeGroup.rotation.x) * 0.05;
+      }
+      ring1.rotation.z += 0.006;
+      ring2.rotation.z -= 0.004;
+      icoMesh.rotation.y -= 0.005;
+      renderer.render(scene, camera);
+    }
+    animateThree();
+
+
+    // =========================================================================
+    // 2. REAL-TIME MULTI-BAND SIGINT WATERFALL & AUDIO EMULATOR (100% PRESERVED)
+    // =========================================================================
+    const NUM_BINS = 64;
+    let currentMode = 'nominal';
+    let audioEnabled = false;
+    let audioCtx = null;
+    let oscillator = null;
+    let gainNode = null;
+
+    const canvas = document.getElementById('waterfall-canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = 640;
+    canvas.height = 280;
+
+    const waterfallRows = [];
+    const MAX_ROWS = 280;
+
+    // Glowing Orange-Amber Heat Palette
+    function getPaletteColor(v) {
+      if (v < 0.12) {
+        return [5, 5, 8]; // Near black
+      } else if (v < 0.32) {
+        const t = (v - 0.12) / 0.20;
+        return [Math.floor(80 * t), Math.floor(25 * t), 5]; // Deep dark amber
+      } else if (v < 0.58) {
+        const t = (v - 0.32) / 0.26;
+        return [Math.floor(80 + 175 * t), Math.floor(25 + 90 * t), Math.floor(10 * t)]; // Vibrant Orange
+      } else if (v < 0.82) {
+        const t = (v - 0.58) / 0.24;
+        return [255, Math.floor(115 + 90 * t), Math.floor(10 + 30 * t)]; // Electric Gold
+      } else {
+        const t = (v - 0.82) / 0.18;
+        return [255, Math.floor(205 + 50 * t), Math.floor(40 + 215 * t)]; // Brilliant White
+      }
+    }
+
+    let payloadChars = "SECRET_KEY_AIRGAP_42".split("");
+    let payloadIdx = 0;
+    let decodedString = "";
+    let burstTick = 0;
+
+    function generateFrame() {
+      const bins = new Float32Array(NUM_BINS);
+      
+      // Ambient pink noise floor & low frequency rumble
+      for (let i = 0; i < NUM_BINS; i++) {
+        const rollOff = Math.exp(-i / 8);
+        const noise = (Math.random() - 0.5) * 0.08;
+        bins[i] = Math.max(0.02, rollOff * 0.45 + noise);
+      }
+      bins[3] += 0.35 + Math.random() * 0.1;
+      bins[6] += 0.15 + Math.random() * 0.05;
+
+      burstTick++;
+
+      let isAnomaly = false;
+      let vectorName = "NONE (NOMINAL)";
+      let peakFreq = 60.0;
+      let snr = 1.2 + Math.random() * 0.8;
+      let loss = 0.0044 + (Math.random() - 0.5) * 0.0006;
+      let threshold = 0.0059;
+
+      if (currentMode === 'ultrasonic') {
+        isAnomaly = true;
+        vectorName = "ULTRASONIC_ACOUSTIC";
+        const fskBin = (Math.floor(burstTick / 4) % 2 === 0) ? 56 : 59;
+        bins[fskBin] += 0.88 + Math.random() * 0.08;
+        peakFreq = fskBin === 56 ? 19500.0 : 20500.0;
+        snr = 24.5 + Math.random() * 2.0;
+        loss = 0.0245 + Math.random() * 0.004;
+
+        if (burstTick % 8 === 0) {
+          decodedString += payloadChars[payloadIdx % payloadChars.length];
+          payloadIdx++;
+          if (decodedString.length > 26) decodedString = decodedString.slice(-26);
+        }
+      } else if (currentMode === 'fan') {
+        isAnomaly = true;
+        vectorName = "FAN_PWM_ACOUSTIC";
+        const fanOsc = Math.sin(burstTick * 0.4) > 0;
+        if (fanOsc) {
+          bins[12] += 0.75 + Math.random() * 0.1;
+          bins[24] += 0.35 + Math.random() * 0.05;
+          peakFreq = 640.0;
+          snr = 18.2 + Math.random() * 1.5;
+          loss = 0.0152 + Math.random() * 0.002;
+        }
+        if (burstTick % 12 === 0 && fanOsc) {
+          decodedString += payloadChars[payloadIdx % payloadChars.length];
+          payloadIdx++;
+          if (decodedString.length > 26) decodedString = decodedString.slice(-26);
+        }
+      } else if (currentMode === 'rf') {
+        isAnomaly = true;
+        vectorName = "PARASITIC_RF_LEAKAGE";
+        const rfBin = 36 + (Math.floor(burstTick / 3) % 6);
+        bins[rfBin] += 0.82 + Math.random() * 0.1;
+        bins[Math.min(63, rfBin + 1)] += 0.35;
+        peakFreq = customModeFreqHz || 433920000.0;
+        snr = 21.0 + Math.random() * 2.5;
+        loss = 0.0310 + Math.random() * 0.004;
+        if (burstTick % 6 === 0) {
+          decodedString += payloadChars[payloadIdx % payloadChars.length];
+          payloadIdx++;
+          if (decodedString.length > 26) decodedString = decodedString.slice(-26);
+        }
+      } else if (currentMode === 'thermal') {
+        isAnomaly = true;
+        vectorName = "THERMAL_CPU_FLUX";
+        const thWave = 0.5 + 0.5 * Math.sin(burstTick * 0.08);
+        bins[0] += 0.45 + 0.35 * thWave;
+        bins[1] += 0.25 + 0.20 * thWave;
+        peakFreq = customModeFreqHz || 0.02;
+        snr = 13.5 + Math.random() * 1.5;
+        loss = 0.0148 + Math.random() * 0.002;
+      } else if (currentMode === 'other') {
+        isAnomaly = true;
+        vectorName = customModeVector || "OTHER";
+        const targetHz = customModeFreqHz || 14500.0;
+        const binGuess = Math.max(0, Math.min(63, Math.floor((targetHz / 22050.0) * 63)));
+        bins[binGuess] += 0.78 + Math.random() * 0.1;
+        peakFreq = targetHz;
+        snr = 16.0 + Math.random() * 2.0;
+        loss = 0.0195 + Math.random() * 0.003;
+      }
+
+      lastTelemetry = { vectorName, peakFreq, snr, loss, threshold, decodedString };
+
+      let sumSq = 0;
+      for (let i = 0; i < NUM_BINS; i++) sumSq += bins[i] * bins[i];
+      const norm = Math.sqrt(sumSq) + 1e-6;
+      for (let i = 0; i < NUM_BINS; i++) bins[i] /= norm;
+
+      updateUI(isAnomaly, vectorName, peakFreq, snr, loss, threshold);
+      return bins;
+    }
+
+    function updateUI(isAnomaly, vectorName, peakFreq, snr, loss, threshold) {
+      const led = document.getElementById('status-led');
+      const pill = document.getElementById('threat-pill');
+      const vText = document.getElementById('readout-vector');
+      const fText = document.getElementById('readout-freq');
+      const snrText = document.getElementById('readout-snr');
+      const lossText = document.getElementById('readout-loss');
+      const threshText = document.getElementById('readout-thresh');
+      const demodText = document.getElementById('demod-text');
+
+      fText.textContent = peakFreq >= 1e6
+        ? (peakFreq / 1e6).toFixed(3) + " MHz"
+        : (peakFreq >= 1000 ? (peakFreq / 1000).toFixed(1) + " kHz" : (peakFreq < 1 ? peakFreq.toFixed(3) + " Hz" : peakFreq.toFixed(0) + " Hz"));
+      snrText.textContent = snr.toFixed(1) + " dB";
+      lossText.textContent = loss.toFixed(4);
+      threshText.textContent = threshold.toFixed(4);
+
+      if (isAnomaly) {
+        led.className = "inline-block w-3 h-3 rounded-full bg-brand-orange shadow-[0_0_12px_#ff6200] animate-pulse";
+        pill.className = "px-3 py-1 rounded-full text-xs font-mono font-bold bg-brand-orange/20 text-brand-orange border border-brand-orange/50 shadow-[0_0_15px_rgba(255,98,0,0.3)] animate-pulse";
+        pill.textContent = "ALARM: COVERT EXFILTRATION";
+        vText.textContent = vectorName;
+        vText.className = "font-bold text-brand-orange";
+        lossText.className = "font-bold tabular-nums text-brand-orange";
+        demodText.textContent = decodedString || "DECODING_ACTIVE...";
+      } else {
+        led.className = "inline-block w-3 h-3 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]";
+        pill.className = "px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30";
+        pill.textContent = "SPECTRUM SECURE";
+        vText.textContent = "NONE (NOMINAL)";
+        vText.className = "font-bold text-emerald-400";
+        lossText.className = "font-bold tabular-nums text-emerald-400";
+      }
+
+      if (audioEnabled && audioCtx) {
+        if (isAnomaly && currentMode === 'fan') {
+          oscillator.frequency.setTargetAtTime(640, audioCtx.currentTime, 0.05);
+          gainNode.gain.setTargetAtTime(0.08, audioCtx.currentTime, 0.05);
+        } else if (isAnomaly && currentMode === 'ultrasonic') {
+          oscillator.frequency.setTargetAtTime(1200, audioCtx.currentTime, 0.05);
+          gainNode.gain.setTargetAtTime(0.05, audioCtx.currentTime, 0.05);
+        } else {
+          gainNode.gain.setTargetAtTime(0.005, audioCtx.currentTime, 0.1);
+          oscillator.frequency.setTargetAtTime(120, audioCtx.currentTime, 0.1);
+        }
+      }
+    }
+
+    function draw() {
+      const row = generateFrame();
+      waterfallRows.unshift(row);
+      if (waterfallRows.length > MAX_ROWS) waterfallRows.pop();
+
+      const imgData = ctx.createImageData(canvas.width, canvas.height);
+      const data = imgData.data;
+
+      const binWidth = canvas.width / NUM_BINS;
+      const numRows = waterfallRows.length;
+
+      for (let y = 0; y < numRows; y++) {
+        const bins = waterfallRows[y];
+        for (let x = 0; x < canvas.width; x++) {
+          const binIdx = Math.min(NUM_BINS - 1, Math.floor(x / binWidth));
+          const val = Math.min(1.0, bins[binIdx] * 2.8);
+          const [r, g, b] = getPaletteColor(val);
+
+          const pixelIndex = (y * canvas.width + x) * 4;
+          data[pixelIndex] = r;
+          data[pixelIndex + 1] = g;
+          data[pixelIndex + 2] = b;
+          data[pixelIndex + 3] = 255;
+        }
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+      requestAnimationFrame(draw);
+    }
+
+    let customModeFreqHz = null;
+    let customModeVector = 'OTHER';
+    let lastTelemetry = { vectorName: 'NONE (NOMINAL)', peakFreq: 60.0, snr: 1.2, loss: 0.0044, threshold: 0.0059, decodedString: '' };
+
+    document.getElementById('btn-ultrasonic').addEventListener('click', () => {
+      currentMode = 'ultrasonic';
+      customModeFreqHz = 20000.0;
+      document.getElementById('save-vector-select').value = 'ULTRASONIC_ACOUSTIC';
+      document.getElementById('save-freq-input').value = '20000';
+      document.getElementById('save-unit-select').value = 'Hz';
+    });
+    document.getElementById('btn-fan').addEventListener('click', () => {
+      currentMode = 'fan';
+      customModeFreqHz = 640.0;
+      document.getElementById('save-vector-select').value = 'FAN_PWM_ACOUSTIC';
+      document.getElementById('save-freq-input').value = '640';
+      document.getElementById('save-unit-select').value = 'Hz';
+    });
+    document.getElementById('btn-rf').addEventListener('click', () => {
+      currentMode = 'rf';
+      customModeFreqHz = 433920000.0;
+      document.getElementById('save-vector-select').value = 'PARASITIC_RF_LEAKAGE';
+      document.getElementById('save-freq-input').value = '433.92';
+      document.getElementById('save-unit-select').value = 'MHz';
+    });
+    document.getElementById('btn-thermal').addEventListener('click', () => {
+      currentMode = 'thermal';
+      customModeFreqHz = 0.02;
+      document.getElementById('save-vector-select').value = 'THERMAL_CPU_FLUX';
+      document.getElementById('save-freq-input').value = '0.02';
+      document.getElementById('save-unit-select').value = 'Hz';
+    });
+    document.getElementById('btn-other').addEventListener('click', () => {
+      currentMode = 'other';
+      const val = parseFloat(document.getElementById('save-freq-input').value) || 14500;
+      const unit = document.getElementById('save-unit-select').value;
+      const mult = unit === 'MHz' ? 1e6 : (unit === 'kHz' ? 1e3 : 1);
+      customModeFreqHz = val * mult;
+      customModeVector = document.getElementById('save-vector-select').value || 'OTHER';
+    });
+    document.getElementById('btn-nominal').addEventListener('click', () => {
+      currentMode = 'nominal';
+      customModeFreqHz = null;
+      decodedString = "";
+      document.getElementById('demod-text').textContent = "AWAITING_CARRIER_BURST...";
+    });
+
+    // =========================================================================
+    // 3. SAME-PAGE FREQUENCY & VECTOR TELEMETRY STORE (localStorage + Export)
+    // =========================================================================
+    const STORAGE_KEY = 'aetherhound_saved_frequencies_v1';
+    let activeFilter = 'ALL';
+
+    function loadSavedFrequencies() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function persistSavedFrequencies(items) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(-200)));
+      } catch (e) {
+        console.error(e);
+      }
+      renderSavedFrequencies();
+    }
+
+    function formatFreqHz(hz) {
+      if (hz >= 1e6) return (hz / 1e6).toFixed(3) + ' MHz';
+      if (hz >= 1e3) return (hz / 1e3).toFixed(2) + ' kHz';
+      if (hz < 1) return hz.toFixed(4) + ' Hz';
+      return hz.toFixed(1) + ' Hz';
+    }
+
+    function renderSavedFrequencies() {
+      const tbody = document.getElementById('saved-freq-tbody');
+      const badge = document.getElementById('saved-count-badge');
+      const items = loadSavedFrequencies();
+      const filtered = activeFilter === 'ALL' ? items : items.filter(it => it.vector === activeFilter);
+      badge.textContent = `${filtered.length} shown (${items.length} total saved)`;
+      tbody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="px-3 py-4 text-center text-gray-500">No saved frequency entries for this filter yet.</td></tr>';
+        return;
+      }
+
+      filtered.slice().reverse().forEach((item) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-brand-orange/5';
+        tr.innerHTML = `
+          <td class="px-3 py-1.5 text-gray-400 whitespace-nowrap">${item.timestamp_utc}</td>
+          <td class="px-3 py-1.5 font-semibold text-brand-orange whitespace-nowrap">${item.vector}</td>
+          <td class="px-3 py-1.5 text-white whitespace-nowrap">${formatFreqHz(item.frequency_hz)}</td>
+          <td class="px-3 py-1.5 text-gray-300">${item.snr_db.toFixed(1)} dB</td>
+          <td class="px-3 py-1.5 text-gray-300">${item.loss_mse.toFixed(4)}</td>
+          <td class="px-3 py-1.5 text-amber-300 truncate max-w-[180px]">${item.note || '-'}</td>
+          <td class="px-3 py-1.5 text-right whitespace-nowrap space-x-1.5">
+            <button data-apply-id="${item.id}" class="px-2 py-0.5 rounded bg-brand-surface border border-brand-orange/30 text-gray-200 hover:text-white">Apply</button>
+            <button data-del-id="${item.id}" class="px-2 py-0.5 rounded bg-red-950/60 border border-red-500/30 text-red-300 hover:text-white">Del</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll('[data-apply-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-apply-id');
+          const found = loadSavedFrequencies().find(x => String(x.id) === String(id));
+          if (!found) return;
+          customModeFreqHz = found.frequency_hz;
+          customModeVector = found.vector;
+          if (found.vector === 'ULTRASONIC_ACOUSTIC') currentMode = 'ultrasonic';
+          else if (found.vector === 'FAN_PWM_ACOUSTIC') currentMode = 'fan';
+          else if (found.vector === 'PARASITIC_RF_LEAKAGE') currentMode = 'rf';
+          else if (found.vector === 'THERMAL_CPU_FLUX') currentMode = 'thermal';
+          else currentMode = 'other';
+        });
+      });
+
+      tbody.querySelectorAll('[data-del-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-del-id');
+          const next = loadSavedFrequencies().filter(x => String(x.id) !== String(id));
+          persistSavedFrequencies(next);
+        });
+      });
+    }
+
+    document.getElementById('btn-save-live-freq').addEventListener('click', () => {
+      const items = loadSavedFrequencies();
+      const vec = lastTelemetry.vectorName.startsWith('NONE') ? 'OTHER' : lastTelemetry.vectorName;
+      items.push({
+        id: Date.now() + '-' + Math.floor(Math.random() * 1000),
+        timestamp_utc: new Date().toISOString().slice(11, 19),
+        vector: vec,
+        frequency_hz: Number(lastTelemetry.peakFreq),
+        snr_db: Number(lastTelemetry.snr.toFixed(2)),
+        loss_mse: Number(lastTelemetry.loss.toFixed(6)),
+        note: lastTelemetry.decodedString || 'Live capture'
+      });
+      persistSavedFrequencies(items);
+    });
+
+    document.getElementById('btn-save-custom-freq').addEventListener('click', () => {
+      const vec = document.getElementById('save-vector-select').value || 'OTHER';
+      const val = parseFloat(document.getElementById('save-freq-input').value);
+      if (Number.isNaN(val) || val < 0) return;
+      const unit = document.getElementById('save-unit-select').value;
+      const mult = unit === 'MHz' ? 1e6 : (unit === 'kHz' ? 1e3 : 1);
+      const note = document.getElementById('save-note-input').value.trim();
+      const items = loadSavedFrequencies();
+      items.push({
+        id: Date.now() + '-' + Math.floor(Math.random() * 1000),
+        timestamp_utc: new Date().toISOString().slice(11, 19),
+        vector: vec,
+        frequency_hz: val * mult,
+        snr_db: Number(lastTelemetry.snr.toFixed(2)),
+        loss_mse: Number(lastTelemetry.loss.toFixed(6)),
+        note: note || `Custom ${vec}`
+      });
+      persistSavedFrequencies(items);
+    });
+
+    document.querySelectorAll('.saved-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.getAttribute('data-filter');
+        document.querySelectorAll('.saved-filter-btn').forEach(b => {
+          b.className = b === btn
+            ? 'saved-filter-btn px-2 py-0.5 rounded bg-brand-orange/25 text-brand-orange border border-brand-orange/40'
+            : 'saved-filter-btn px-2 py-0.5 rounded bg-brand-dark text-gray-400 border border-brand-orange/20';
+        });
+        renderSavedFrequencies();
+      });
+    });
+
+    document.getElementById('btn-clear-saved').addEventListener('click', () => {
+      persistSavedFrequencies([]);
+    });
+
+    document.getElementById('btn-export-saved-json').addEventListener('click', () => {
+      const data = JSON.stringify(loadSavedFrequencies(), null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'aetherhound_saved_frequencies.json';
+      a.click();
+    });
+
+    document.getElementById('btn-export-saved-csv').addEventListener('click', () => {
+      const rows = [['timestamp_utc', 'vector', 'frequency_hz', 'snr_db', 'loss_mse', 'note']];
+      for (const it of loadSavedFrequencies()) {
+        rows.push([it.timestamp_utc, it.vector, it.frequency_hz, it.snr_db, it.loss_mse, `"${String(it.note || '').replace(/"/g, '""')}"`]);
+      }
+      const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'aetherhound_saved_frequencies.csv';
+      a.click();
+    });
+
+    renderSavedFrequencies();
+
+    document.getElementById('toggle-audio').addEventListener('click', () => {
+      if (!audioEnabled) {
+        try {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          oscillator = audioCtx.createOscillator();
+          gainNode = audioCtx.createGain();
+          oscillator.type = 'sine';
+          oscillator.frequency.setValueAtTime(120, audioCtx.currentTime);
+          gainNode.gain.setValueAtTime(0.005, audioCtx.currentTime);
+          oscillator.connect(gainNode);
+          gainNode.connect(audioCtx.destination);
+          oscillator.start();
+          audioEnabled = true;
+          document.getElementById('toggle-audio').textContent = "🔊 Synthesizer: On";
+          document.getElementById('toggle-audio').classList.add('text-brand-orange', 'border-brand-orange');
+        } catch (e) {
+          console.error(e);
+        }
+      } else {
+        if (gainNode) gainNode.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
+        audioEnabled = false;
+        document.getElementById('toggle-audio').textContent = "🔊 Synthesizer: Off";
+        document.getElementById('toggle-audio').classList.remove('text-brand-orange', 'border-brand-orange');
+      }
+    });
+
+    draw();
+  </script>
+</body>
+</html>

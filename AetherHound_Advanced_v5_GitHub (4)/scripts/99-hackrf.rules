@@ -1,0 +1,5 @@
+# HackRF and RTL-SDR USB permissions for non-root users
+# Great Scott Gadgets HackRF One
+ATTR{idVendor}=="1d50", ATTR{idProduct}=="6089", SYMLINK+="hackrf-%k", MODE="0666", GROUP="plugdev"
+# RTL-SDR v3 / v4 Blog
+ATTR{idVendor}=="0bda", ATTR{idProduct}=="2838", SYMLINK+="rtl_sdr", MODE="0666", GROUP="plugdev"

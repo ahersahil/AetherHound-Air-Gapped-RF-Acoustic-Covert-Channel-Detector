@@ -1,0 +1,43 @@
+{
+  "model_type": "SpectrogramAutoencoder",
+  "input_dim": 64,
+  "mean_baseline_loss": 0.002158,
+  "std_baseline_loss": 0.001047,
+  "calibrated_base_threshold": 0.0053,
+  "one_class_model_type": "DeepSVDD",
+  "svdd_mean": 3.5e-05,
+  "svdd_std": 4.1e-05,
+  "trained_samples": 1035,
+  "training_epochs": 60,
+  "train_seed": 100,
+  "held_out_test_seed_start": 200100,
+  "classifier_metrics": {
+    "converged": true,
+    "temperature": 0.385,
+    "val_accuracy": 0.9733
+  },
+  "bayesian_fusion": {
+    "feature_names": [
+      "ae_z",
+      "cfar_ratio",
+      "cusum_ratio",
+      "fsk_score",
+      "ook_score",
+      "cyclo_score",
+      "persistence_score",
+      "band_snr_norm"
+    ],
+    "weights": [
+      0.2591,
+      0.15,
+      1.44523,
+      1.78478,
+      2.48133,
+      2.41818,
+      0.73645,
+      0.34716
+    ],
+    "bias": -4.21211,
+    "prob_threshold": 0.5
+  }
+}

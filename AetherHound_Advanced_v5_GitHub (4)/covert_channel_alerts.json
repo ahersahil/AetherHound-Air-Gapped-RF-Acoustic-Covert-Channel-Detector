@@ -1,0 +1,238 @@
+[
+  {
+    "timestamp_epoch": 1797320394.95673,
+    "timestamp_utc": "2026-12-15 07:39:54",
+    "threat_vector": "ULTRASONIC_ACOUSTIC",
+    "mitre_attck_id": "T1052.001",
+    "severity": "CRITICAL",
+    "peak_frequency_khz": 20.5,
+    "reconstruction_loss_mse": 0.023255,
+    "dynamic_threshold": 0.0053,
+    "confidence_score_pct": 63.7,
+    "calibrated_probability": 0.637,
+    "snr_db": 49.73,
+    "extracted_payload": "<AWAITING_CARRIER>",
+    "triggered_detectors": [
+      "neural_ae",
+      "one_class_svdd",
+      "cfar",
+      "fsk_tone_pair",
+      "cyclostationary"
+    ],
+    "detector_scores": {
+      "ae_z": 5.0,
+      "cfar_ratio": 1.0133,
+      "cusum_ratio": 0.6839,
+      "fsk_score": 0.8618,
+      "ook_score": 0.0,
+      "cyclo_score": 0.9999,
+      "persistence_score": 0.3333,
+      "band_snr_norm": 2.0
+    },
+    "feature_values": {
+      "peak_freq_hz": 20504.0,
+      "bandwidth_3db_hz": 4.0,
+      "spectral_flatness": 0.0068,
+      "harmonic_ratio": 0.2462,
+      "duty_cycle": 0.0,
+      "periodicity": 0.9999,
+      "fsk_score": 0.8618,
+      "ook_score": 0.0,
+      "modulation_est": "ULTRASONIC_CYCLO"
+    },
+    "time_span_sec": {
+      "start_sec": 0.0,
+      "end_sec": 0.25,
+      "duration_sec": 0.25
+    }
+  },
+  {
+    "timestamp_epoch": 1797320395.0917218,
+    "timestamp_utc": "2026-12-15 07:39:55",
+    "threat_vector": "UNKNOWN",
+    "mitre_attck_id": "T1052.001",
+    "severity": "LOW",
+    "peak_frequency_khz": 20.5,
+    "reconstruction_loss_mse": 0.022564,
+    "dynamic_threshold": 0.0053,
+    "confidence_score_pct": 99.0,
+    "calibrated_probability": 0.4095,
+    "snr_db": 53.16,
+    "extracted_payload": "S",
+    "triggered_detectors": [
+      "neural_ae",
+      "one_class_svdd",
+      "cfar",
+      "cusum",
+      "fsk_tone_pair",
+      "cyclostationary",
+      "persistence"
+    ],
+    "detector_scores": {
+      "ae_z": 5.0,
+      "cfar_ratio": 1.1625,
+      "cusum_ratio": 1.3401,
+      "fsk_score": 1.0,
+      "ook_score": 0.0,
+      "cyclo_score": 0.9999,
+      "persistence_score": 0.6667,
+      "band_snr_norm": 2.0
+    },
+    "feature_values": {
+      "peak_freq_hz": 20504.0,
+      "bandwidth_3db_hz": 2.0,
+      "spectral_flatness": 0.0075,
+      "harmonic_ratio": 1.2366,
+      "duty_cycle": 0.0,
+      "periodicity": 0.9993,
+      "fsk_score": 0.9467,
+      "ook_score": 0.0,
+      "modulation_est": "FAN_PWM_MOD"
+    },
+    "time_span_sec": {
+      "start_sec": 0.25,
+      "end_sec": 0.5,
+      "duration_sec": 0.25
+    }
+  },
+  {
+    "timestamp_epoch": 1797320395.2429883,
+    "timestamp_utc": "2026-12-15 07:39:55",
+    "threat_vector": "ULTRASONIC_ACOUSTIC",
+    "mitre_attck_id": "T1052.001",
+    "severity": "CRITICAL",
+    "peak_frequency_khz": 19.51,
+    "reconstruction_loss_mse": 0.019591,
+    "dynamic_threshold": 0.0053,
+    "confidence_score_pct": 91.7,
+    "calibrated_probability": 0.9173,
+    "snr_db": 55.45,
+    "extracted_payload": "SE",
+    "triggered_detectors": [
+      "neural_ae",
+      "one_class_svdd",
+      "cfar",
+      "cusum",
+      "fsk_tone_pair",
+      "cyclostationary",
+      "persistence"
+    ],
+    "detector_scores": {
+      "ae_z": 5.0,
+      "cfar_ratio": 1.025,
+      "cusum_ratio": 1.8774,
+      "fsk_score": 1.0,
+      "ook_score": 0.0,
+      "cyclo_score": 1.0,
+      "persistence_score": 1.0,
+      "band_snr_norm": 2.0
+    },
+    "feature_values": {
+      "peak_freq_hz": 19508.0,
+      "bandwidth_3db_hz": 1.33,
+      "spectral_flatness": 0.005,
+      "harmonic_ratio": 0.6587,
+      "duty_cycle": 0.0,
+      "periodicity": 0.9998,
+      "fsk_score": 0.9467,
+      "ook_score": 0.0,
+      "modulation_est": "ULTRASONIC_CYCLO"
+    },
+    "time_span_sec": {
+      "start_sec": 0.5,
+      "end_sec": 0.75,
+      "duration_sec": 0.25
+    }
+  },
+  {
+    "timestamp_epoch": 1797320398.2735145,
+    "timestamp_utc": "2026-12-15 07:39:58",
+    "threat_vector": "UNKNOWN",
+    "mitre_attck_id": "T1052.001",
+    "severity": "LOW",
+    "peak_frequency_khz": 0.5,
+    "reconstruction_loss_mse": 0.015751,
+    "dynamic_threshold": 0.0053,
+    "confidence_score_pct": 63.2,
+    "calibrated_probability": 0.1868,
+    "snr_db": 47.98,
+    "extracted_payload": "SE",
+    "triggered_detectors": [
+      "neural_ae",
+      "one_class_svdd",
+      "fsk_tone_pair",
+      "persistence"
+    ],
+    "detector_scores": {
+      "ae_z": 5.0,
+      "cfar_ratio": 1.378,
+      "cusum_ratio": 0.5678,
+      "fsk_score": 0.8085,
+      "ook_score": 0.0,
+      "cyclo_score": 0.0,
+      "persistence_score": 0.6667,
+      "band_snr_norm": 1.423
+    },
+    "feature_values": {
+      "peak_freq_hz": 496.0,
+      "bandwidth_3db_hz": 1.33,
+      "spectral_flatness": 0.005,
+      "harmonic_ratio": 0.2717,
+      "duty_cycle": 0.027,
+      "periodicity": 0.2011,
+      "fsk_score": 0.2771,
+      "ook_score": 0.6119,
+      "modulation_est": "FAN_PWM_MOD"
+    },
+    "time_span_sec": {
+      "start_sec": 4.5,
+      "end_sec": 4.75,
+      "duration_sec": 0.25
+    }
+  },
+  {
+    "timestamp_epoch": 1797320398.4235013,
+    "timestamp_utc": "2026-12-15 07:39:58",
+    "threat_vector": "UNKNOWN",
+    "mitre_attck_id": "T1052.001",
+    "severity": "LOW",
+    "peak_frequency_khz": 0.05,
+    "reconstruction_loss_mse": 0.010923,
+    "dynamic_threshold": 0.0053,
+    "confidence_score_pct": 69.5,
+    "calibrated_probability": 0.1134,
+    "snr_db": 42.77,
+    "extracted_payload": "SE",
+    "triggered_detectors": [
+      "neural_ae",
+      "fsk_tone_pair",
+      "persistence"
+    ],
+    "detector_scores": {
+      "ae_z": 5.0,
+      "cfar_ratio": 0.8011,
+      "cusum_ratio": 0.7575,
+      "fsk_score": 0.8006,
+      "ook_score": 0.0,
+      "cyclo_score": 0.0,
+      "persistence_score": 1.0,
+      "band_snr_norm": 1.037
+    },
+    "feature_values": {
+      "peak_freq_hz": 52.0,
+      "bandwidth_3db_hz": 1.33,
+      "spectral_flatness": 0.0086,
+      "harmonic_ratio": 0.1788,
+      "duty_cycle": 0.0,
+      "periodicity": 0.0003,
+      "fsk_score": 0.3833,
+      "ook_score": 0.6099,
+      "modulation_est": "FAN_PWM_MOD"
+    },
+    "time_span_sec": {
+      "start_sec": 4.75,
+      "end_sec": 5.0,
+      "duration_sec": 0.25
+    }
+  }
+]
